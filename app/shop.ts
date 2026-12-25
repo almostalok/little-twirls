@@ -45,3 +45,11 @@ export function fresh(i = 0) {
   };
 }
 export type Bunch = ReturnType<typeof fresh>;
+export const points = (b: Bunch, c: Catalog) =>
+  b.extras.reduce((n, q, i) => n + q * c.gifts[i].points, 0);
+export const price = (b: Bunch, c: Catalog) =>
+  c.products[b.id].price +
+  c.fees[b.size] +
+  b.extras.reduce((n, q, i) => n + q * c.gifts[i].price, 0);
+export const total = (items: Bunch[], c: Catalog) =>
+  items.reduce((n, b) => n + price(b, c), 0);
