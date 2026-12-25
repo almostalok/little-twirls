@@ -85,3 +85,13 @@ export type Order = {
   slot: number;
   details: string[];
 };
+export function available(c: Catalog, orders: Order[], now: number) {
+  const copy = structuredClone(c);
+  for (const o of orders)
+    if (o.status !== "Cancelled" && (o.status !== "Unpaid" || o.expires > now))
+      for (const b of o.items) {
+        copy.products[b.id].stock--;
+        b.extras.forEach((q, i) => (copy.gifts[i].stock -= q));
+      }
+  return copy;
+}
