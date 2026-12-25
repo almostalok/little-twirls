@@ -34,3 +34,14 @@ export const seed = () => ({
   ],
 });
 export type Catalog = ReturnType<typeof seed>;
+export function fresh(i = 0) {
+  return {
+    id: i,
+    size: 1,
+    flowers: Array<number>(5).fill(i),
+    paper: [0, 2, 1, 0][i],
+    bow: [0, 1, 2, 0][i],
+    extras: [0, 0, 0, 0],
+  };
+}
+export type Bunch = ReturnType<typeof fresh>;
