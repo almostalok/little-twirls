@@ -95,3 +95,17 @@ export function available(c: Catalog, orders: Order[], now: number) {
       }
   return copy;
 }
+export function problem(items: Bunch[], c: Catalog) {
+  const left = structuredClone(c);
+  for (const b of items) {
+    const p = left.products[b.id];
+    if (!p.active || --p.stock < 0)
+      return p.name + " is unavailable in this quantity.";
+    if (points(b, c) > c.limits[b.size])
+      return sizes[b.size] + " is over its gift limit. Edit the bouquet.";
+    for (const [i, q] of b.extras.entries())
+      if ((left.gifts[i].stock -= q) < 0)
+        return left.gifts[i].name + " is unavailable in this quantity.";
+  }
+  return "";
+}
