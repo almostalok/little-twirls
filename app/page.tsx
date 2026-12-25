@@ -302,6 +302,49 @@ export default function Home() {
         Little Twirls · Demo store · Sample prices & photography · No live
         transactions
       </div>
+      <dialog
+        ref={dialog}
+        aria-label={panel || "Store"}
+        onCancel={() => go("")}
+        onClick={(e) => {
+          if (e.target === dialog.current) go("");
+        }}
+        className={["Build", "Owner", "Checkout"].includes(panel) ? "wide" : ""}
+      >
+        <div className="inside">
+          <div className="row top">
+            <span className="brand">
+              <Logo />
+            </span>
+            <small>DEMO</small>
+            <button onClick={() => go("")} aria-label="Close">
+              <X />
+            </button>
+          </div>
+          {panel === "Menu" && (
+            <div className="stack">
+              <button onClick={build}>Build your own</button>
+              <button onClick={() => go("Story")}>Our story</button>
+              <button onClick={() => open(fresh(), "Enquire")}>Contact</button>
+              {actions}
+            </div>
+          )}
+          {panel === "Story" && (
+            <div className="stack">
+              <Photo n={5} />
+              <h2>For the days worth keeping.</h2>
+              <p>
+                Each petal starts with a bend of chenille or a fold of satin. A
+                pearl goes in the centre, then we gather the stems, fold the
+                paper and finish with a bow.
+              </p>
+              <button className="primary" onClick={build}>
+                Start your bouquet {link}
+              </button>
+            </div>
+          )}
+        </div>
+      </dialog>
     </MotionConfig>
   );
 }
