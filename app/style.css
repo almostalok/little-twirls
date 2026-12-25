@@ -222,3 +222,50 @@ h1 {
   rotate: -16deg;
   font: 700 5vw Caveat;
 }
+section,
+footer,
+.bar {
+  padding: 4vw 5%;
+}
+#shop .row {
+  margin-bottom: 2.4vw;
+}
+.grid4,
+.pairs,
+.split {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5vw;
+}
+article {
+  position: relative;
+  min-width: 0;
+}
+.tile {
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 0;
+  font-size: clamp(18px, 1.75vw, 32px);
+  letter-spacing: -0.05em;
+}
+.tile svg,
+.custom {
+  width: 100%;
+  aspect-ratio: 221/284;
+  object-fit: cover;
+  border-radius: 14px;
+  transition: transform 0.5s;
+}
+.tile strong {
+  margin-top: 14px;
+}
+.like {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: #fff9;
+  border-radius: 50%;
+  padding: 9px;
+  color: var(--red);
+}
