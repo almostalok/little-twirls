@@ -269,3 +269,57 @@ article {
   padding: 9px;
   color: var(--red);
 }
+.friends {
+  overflow: hidden;
+}
+.bar,
+footer {
+  background: #ffe2e7;
+  padding-block: 2.6vw;
+}
+.bar h2 {
+  font-size: 4vw;
+}
+main .primary {
+  font-size: clamp(14px, 1.4vw, 22px);
+}
+#about {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 5%;
+  align-items: center;
+}
+#about p {
+  font-size: clamp(17px, 2vw, 36px);
+  letter-spacing: -0.045em;
+  max-width: 28ch;
+  margin-bottom: 1.4em;
+}
+.scribble {
+  font: 700 6vw/0.55 Caveat;
+  color: var(--red);
+  margin-bottom: 0.3em;
+}
+.under {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  justify-content: flex-start;
+}
+footer {
+  gap: 3vw;
+  flex-wrap: wrap;
+}
+footer .logo {
+  width: 25%;
+  margin-right: auto;
+}
+.disclaimer {
+  font-size: 13px;
+  text-align: center;
+  padding: 14px;
+  color: #873746;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
