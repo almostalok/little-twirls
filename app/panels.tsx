@@ -298,3 +298,419 @@ export function Checkout({ go }: Nav) {
     </form>
   );
 }
+export function Admin({ go }: Nav) {
+  const { catalog, offset, orders } = useShop(),
+    now = Date.now() + offset;
+  const [draft, D] = useState(() => structuredClone(catalog)),
+    [tab, T] = useState("Orders"),
+    [msg, H] = useState(""),
+    [product, I] = useState(0),
+    [extra, Q] = useState(-1),
+    [channel, C] = useState("WhatsApp"),
+    [paid, P] = useState(false),
+    [buyer, B] = useState("Guest"),
+    [phone, F] = useState(""),
+    [notes, L] = useState(""),
+    [size, Z] = useState(1);
+  const c = available(catalog, orders, now);
+  function rerender() {
+    D({ ...draft });
+    H("");
+  }
+  function num(
+    name: string,
+    value: number,
+    write: (v: number) => void,
+    min = 0,
+    max = 99999,
+  ) {
+    return (
+      <label>
+        {name}
+        <input
+          required
+          type="number"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(e) => {
+            write(Number(e.target.value));
+            rerender();
+          }}
+        />
+      </label>
+    );
+  }
+  function update(o: Order, status: string) {
+    patch({
+      orders: orders.map((x) => (x.id === o.id ? { ...x, status } : x)),
+    });
+  }
+  const active = orders.filter(
+    (o) => !["Cancelled", "Unpaid"].includes(o.status),
+  );
+  const item = fresh(product);
+  item.size = size;
+  item.flowers = Array([3, 5, 7, 12][size]).fill(product);
+  if (extra >= 0) item.extras[extra] = 1;
+  const issue = problem([item], c);
+  function record() {
+    if (issue) return;
+    const o: Order = {
+      id: "LT-" + (orders.length + 1),
+      source: channel,
+      buyer,
+      recipient: buyer,
+      address: phone,
+      anonymous: false,
+      delivery: "Arrange with sender",
+      amount: total([item], c),
+      note: notes,
+      items: [item],
+      details: [describe(item, c)],
+      status: paid ? "Paid" : "Unpaid",
+      expires: now + 1440 * minute,
+      slot: 0,
+    };
+    patch({ orders: [o, ...orders] });
+    T("Orders");
+  }
+  return (
+    <div className="stack admin">
+      <h2>Owner studio</h2>
+      <small>
+        Local demo · {active.length} paid orders ·{" "}
+        {money(active.reduce((n, o) => n + o.amount, 0))} revenue
+      </small>
+      <div className="choices">
+        {["Orders", "New order", "Products", "Gifts", "Sizes", "Zones"].map(
+          (x) => (
+            <button
+              key={x}
+              className="option"
+              aria-pressed={tab === x}
+              onClick={() => {
+                T(x);
+                H("");
+              }}
+            >
+              {x}
+            </button>
+          ),
+        )}
+      </div>
+      {tab === "Orders" ? (
+        <>
+          {orders.length === 0 && (
+            <p>No orders yet. Try checkout or add a chat order.</p>
+          )}
+          {orders.map((o) => {
+            const expired = o.status === "Unpaid" && o.expires <= now;
+            return (
+              <div className="record" key={o.id}>
+                {orderInfo(o)}
+                <p>
+                  {o.buyer} → {o.recipient} · {o.address}{" "}
+                  {o.anonymous ? "· Anonymous" : ""}
+                </p>
+                {o.note}
+                <p>
+                  {expired
+                    ? "Expired"
+                    : o.status === "Unpaid"
+                      ? "Unpaid · " +
+                        Math.ceil((o.expires - now) / minute) +
+                        " min stock hold"
+                      : o.status}
+                </p>
+                {!expired && !["Cancelled", "Delivered"].includes(o.status) && (
+                  <div className="row">
+                    <button
+                      className="under"
+                      onClick={() =>
+                        update(
+                          o,
+                          (
+                            {
+                              Unpaid: "Paid",
+                              Paid: "Making",
+                              Making: "Dispatched",
+                              Dispatched: "Delivered",
+                            } as Record<string, string>
+                          )[o.status],
+                        )
+                      }
+                    >
+                      {" "}
+                      {o.status === "Unpaid" ? "Mark paid" : "Advance status"}
+                    </button>
+                    <button onClick={() => update(o, "Cancelled")}>
+                      Cancel order
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <button
+            className="outline"
+            onClick={() => patch({ offset: offset + 1440 * minute })}
+          >
+            Advance demo clock 24 hours
+          </button>
+        </>
+      ) : tab === "New order" ? (
+        <>
+          <label>
+            Channel
+            <select value={channel} onChange={(e) => C(e.target.value)}>
+              <option>WhatsApp</option>
+              <option>Instagram</option>
+            </select>
+          </label>
+          <label>
+            Customer
+            <input value={buyer} onChange={(e) => B(e.target.value)} />
+          </label>
+          <label>
+            Contact or handle
+            <input
+              value={phone}
+              placeholder="Demo handle only"
+              onChange={(e) => F(e.target.value)}
+            />
+          </label>
+          <label>
+            Customisation & delivery notes
+            <textarea value={notes} onChange={(e) => L(e.target.value)} />
+          </label>
+          <label>
+            Bouquet
+            <select value={product} onChange={(e) => I(+e.target.value)}>
+              {c.products.map((p, i) => (
+                <option key={i} value={i}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Size
+            <select value={size} onChange={(e) => Z(+e.target.value)}>
+              {sizes.map((x, i) => (
+                <option key={i} value={i}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Optional extra
+            <select value={extra} onChange={(e) => Q(+e.target.value)}>
+              <option value="-1">None</option>
+              {c.gifts.map((g, i) => (
+                <option key={i} value={i}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={paid}
+              onChange={(e) => P(e.target.checked)}
+            />{" "}
+            Paid in full
+          </label>
+          <button
+            disabled={!!issue || !buyer.trim()}
+            className="primary"
+            onClick={record}
+          >
+            {issue || "Record order · " + money(total([item], c))}
+          </button>
+        </>
+      ) : (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const stock = available(draft, orders, now);
+            if ([...stock.products, ...stock.gifts].some((x) => x.stock < 0)) {
+              H("Stock cannot fall below committed units.");
+              return;
+            }
+            if (
+              new Set(draft.zones.map((z) => z.pin)).size !== draft.zones.length
+            ) {
+              H("Use distinct PIN codes.");
+              return;
+            }
+            patch({ catalog: structuredClone(draft) });
+            H("Saved to demo store.");
+          }}
+        >
+          {tab === "Products" &&
+            draft.products.map((p, i) => (
+              <div className="record" key={i}>
+                <label>
+                  Name
+                  <input
+                    required
+                    value={p.name}
+                    onChange={(e) => {
+                      p.name = e.target.value;
+                      rerender();
+                    }}
+                  />
+                </label>
+                <div className="pairs">
+                  {num("Base price ₹", p.price, (v) => (p.price = v), 251)}
+                  {num("Total units", p.stock, (v) => (p.stock = v))}
+                </div>
+                <small>{c.products[i].stock} available</small>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={p.active}
+                    onChange={(e) => {
+                      p.active = e.target.checked;
+                      rerender();
+                    }}
+                  />{" "}
+                  Listed
+                </label>
+                <label>
+                  Replace photo (under 500 KB)
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      if (f.size > 500000) {
+                        H("Choose a smaller photo");
+                        return;
+                      }
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        p.photo = String(reader.result);
+                        rerender();
+                      };
+                      reader.readAsDataURL(f);
+                    }}
+                  />
+                </label>
+              </div>
+            ))}
+          {tab === "Gifts" &&
+            draft.gifts.map((g, i) => (
+              <div key={i} className="record">
+                <b>
+                  {g.name} · {c.gifts[i].stock} available
+                </b>
+                <div className="pairs">
+                  {num("Price ₹", g.price, (v) => (g.price = v))}
+                  {num("Points", g.points, (v) => (g.points = v), 1)}
+                  {num("Total units", g.stock, (v) => (g.stock = v))}
+                </div>
+              </div>
+            ))}
+          {tab === "Sizes" &&
+            sizes.map((x, i) => (
+              <div className="record" key={i}>
+                <b>{x}</b>
+                <div className="pairs">
+                  {num(
+                    "Gift limit",
+                    draft.limits[i],
+                    (v) => (draft.limits[i] = v),
+                    0,
+                    24,
+                  )}
+                  {num(
+                    "Price adjustment ₹",
+                    draft.fees[i],
+                    (v) => (draft.fees[i] = v),
+                    -250,
+                  )}
+                </div>
+              </div>
+            ))}
+          {tab === "Zones" && (
+            <>
+              <p>Enter −1 to disable a service.</p>
+              {draft.zones.map((z, i) => (
+                <div key={i} className="record">
+                  <label>
+                    PIN code
+                    <input
+                      required
+                      pattern="[0-9]{6}"
+                      value={z.pin}
+                      onChange={(e) => {
+                        z.pin = e.target.value;
+                        rerender();
+                      }}
+                    />
+                  </label>
+                  <div className="pairs">
+                    {z.rates.map((r, j) => (
+                      <div key={j}>
+                        {num(modes[j] + " ₹", r, (v) => (z.rates[j] = v), -1)}
+                      </div>
+                    ))}
+                    {num(
+                      "Express cutoff hour",
+                      z.cutoff,
+                      (v) => (z.cutoff = v),
+                      1,
+                      23,
+                    )}
+                    {num("Standard days", z.days, (v) => (z.days = v), 1, 60)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      draft.zones.splice(i, 1);
+                      rerender();
+                    }}
+                  >
+                    Remove zone
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  draft.zones.push({
+                    pin: "",
+                    rates: [80, 100, -1],
+                    cutoff: 16,
+                    days: 3,
+                  });
+                  rerender();
+                }}
+              >
+                + Add zone
+              </button>
+            </>
+          )}
+          <button className="primary">Save changes</button>
+          <output>{msg}</output>
+        </form>
+      )}
+      <button
+        onClick={() => {
+          if (confirm("Reset this demo session?")) {
+            patch(initial());
+            go("");
+          }
+        }}
+      >
+        Reset demo data
+      </button>
+    </div>
+  );
+}
