@@ -54,3 +54,247 @@ export function History({ go }: Nav) {
     </>
   );
 }
+export function Checkout({ go }: Nav) {
+  const { cart, orders, catalog, account, address, offset } = useShop();
+  const now = Date.now() + offset,
+    c = available(catalog, orders, now);
+  const [pin, P] = useState("110001"),
+    [mode, M] = useState(0),
+    [when, W] = useState(""),
+    [gift, G] = useState(true),
+    [anon, A] = useState(false),
+    [note, N] = useState(""),
+    [start, S] = useState(now),
+    [error, E] = useState(""),
+    [pay, Y] = useState("UPI");
+  const zone = c.zones.find((z) => z.pin === pin),
+    fee = zone?.rates[mode] ?? -1;
+  const day = date(now),
+    cut =
+      Date.parse(day + "T00:00:00+05:30") + (zone?.cutoff ?? 0) * 60 * minute;
+  const end = Math.min(start + 15 * minute, mode === 2 ? cut : Infinity),
+    left = Math.ceil((end - now) / 1000);
+  const sum = total(cart, c) + Math.max(0, fee);
+  const arrival = mode === 2 ? day : mode === 1 ? when : date(now, zone?.days);
+  const soldOut =
+    mode !== 0 &&
+    orders.some(
+      (o) =>
+        o.status !== "Cancelled" &&
+        o.address.endsWith(" " + pin) &&
+        o.delivery === modes[mode] + " · " + arrival,
+    );
+  const issue =
+    problem(cart, c) ||
+    (soldOut
+      ? "This demo slot is booked. Choose another delivery option."
+      : !zone
+        ? "Outside our delivery zones"
+        : fee < 0
+          ? "Choose an available delivery option"
+          : mode === 2 && cut <= now
+            ? "Express cutoff has passed"
+            : mode === 1 && when < date(now, 1)
+              ? "Choose a future date"
+              : "");
+  return (
+    <form
+      className="split"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (issue || end <= Date.now() + offset || error) return;
+        const f = new FormData(e.currentTarget),
+          read = (s: string) => String(f.get(s) || "").trim();
+        if (
+          !read("buyer") ||
+          !read("address") ||
+          (gift && !read("recipient"))
+        ) {
+          E("Complete delivery details.");
+          return;
+        }
+        const o: Order = {
+          id: "LT-" + (orders.length + 1),
+          source: "Website",
+          buyer: read("buyer"),
+          recipient: gift ? read("recipient") : read("buyer"),
+          address: read("address") + " " + pin,
+          note: gift ? note : "",
+          anonymous: gift && anon,
+          status: "Paid",
+          delivery: modes[mode] + " · " + arrival,
+          items: cart,
+          details: cart.map((b) => describe(b, c)),
+          amount: sum,
+          expires: 0,
+          slot: 0,
+        };
+        patch({
+          orders: [o, ...orders],
+          cart: [],
+          address: account ? read("address") : address,
+        });
+        go("Done");
+      }}
+    >
+      <div className="stack">
+        <h2>Delivery</h2>
+        <small>{account || "Guest checkout"} · Fictional details only</small>
+        <label>
+          Sender
+          <input required name="buyer" defaultValue={account || "Asha"} />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={gift}
+            onChange={(e) => G(e.target.checked)}
+          />{" "}
+          Send as a surprise gift
+        </label>
+        {gift && (
+          <>
+            <label>
+              Recipient
+              <input required name="recipient" defaultValue="Mira" />
+            </label>
+            <label>
+              Gift note
+              <textarea
+                placeholder="For all the times you showed up…"
+                value={note}
+                onChange={(e) => N(e.target.value)}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={anon}
+                onChange={(e) => A(e.target.checked)}
+              />{" "}
+              Hide sender’s name
+            </label>
+          </>
+        )}
+        <label>
+          Delivery address
+          <input
+            required
+            name="address"
+            defaultValue={address || "12 Rose Lane"}
+          />
+        </label>
+        <label>
+          PIN code
+          <input required value={pin} onChange={(e) => P(e.target.value)} />
+        </label>
+        <small>
+          Try {c.zones.map((z) => z.pin).join(" or ")} · Times in IST
+        </small>
+        {zone &&
+          modes.map(
+            (m, i) =>
+              zone.rates[i] >= 0 && (
+                <button
+                  key={m}
+                  type="button"
+                  className="option row"
+                  aria-pressed={mode === i}
+                  onClick={() => M(i)}
+                >
+                  {m} {i === 2 ? "· by " + zone.cutoff + ":00 cutoff" : ""}
+                  <b>{money(zone.rates[i])}</b>
+                </button>
+              ),
+          )}
+        {mode === 1 && (
+          <label>
+            Delivery date
+            <input
+              type="date"
+              required
+              min={date(now, 1)}
+              value={when}
+              onChange={(e) => W(e.target.value)}
+            />
+          </label>
+        )}
+      </div>
+      <div className="stack">
+        <h2>Review & pay</h2>
+        {gift && (
+          <>
+            <div className="note">
+              {note || "With love ♡"}
+              <small>{anon ? "Anonymous gift" : "Signed by sender"}</small>
+            </div>
+            <small>
+              Only the sender gets receipts and updates. Recipient contact is
+              limited to delivery needs.
+            </small>
+          </>
+        )}
+        {cart.map((b, i) => (
+          <small key={i}>{describe(b, c)}</small>
+        ))}
+        {issue ? (
+          <strong role="alert">{issue}</strong>
+        ) : (
+          <>
+            <b>
+              Delivery · {arrival} · {money(fee)}
+            </b>
+            <h3>Total {money(sum)}</h3>
+          </>
+        )}
+        <label>
+          Demo payment
+          <select value={pay} onChange={(e) => Y(e.target.value)}>
+            {["UPI", "Cards", "Net banking", "Wallet"].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        {error || left <= 0 ? (
+          <>
+            <b>{error || "Reservation expired"}</b>
+            <button
+              key="retry"
+              type="button"
+              className="outline"
+              onClick={() => {
+                S(now);
+                E("");
+              }}
+            >
+              Retry reservation
+            </button>
+          </>
+        ) : (
+          <>
+            <small>
+              Demo hold · {Math.floor(left / 60)}m {left % 60}s
+            </small>
+            <button key="payment" className="primary" disabled={!!issue}>
+              Simulate payment · {pay}
+            </button>
+            <div className="row">
+              <button
+                type="button"
+                onClick={() => E("Payment failed. Slot released.")}
+              >
+                Test failure
+              </button>
+              <button type="button" onClick={() => S(0)}>
+                Test expiry
+              </button>
+            </div>
+          </>
+        )}
+        <button type="button" onClick={() => go("Bag")}>
+          Return to bag
+        </button>
+      </div>
+    </form>
+  );
+}
