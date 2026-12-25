@@ -645,3 +645,21 @@ nav {
     }
   }
 }
+@media (hover: hover) {
+  .primary:hover {
+    background: #790617;
+    transform: translateY(-2px);
+  }
+  .tile:hover svg,
+  .tile:hover img {
+    transform: scale(0.97);
+  }
+  nav button:hover,
+  nav a:hover,
+  footer button:hover {
+    text-decoration: underline;
+  }
+  .option:hover {
+    background: #ffe8ea;
+  }
+}
