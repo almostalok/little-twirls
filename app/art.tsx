@@ -23,3 +23,24 @@ export function Logo({ seal = false }: { seal?: boolean }) {
     </svg>
   );
 }
+export function Photo({ n, url }: { n: number; url?: string }) {
+  const box =
+    n === 4
+      ? "0 460 1024 478"
+      : n === 5
+        ? "18 1056 560 386"
+        : 44 + 239 * n + " 115 221 284";
+  return url ? (
+    <img className="custom" alt="" src={url} />
+  ) : (
+    <svg aria-hidden viewBox={box} width="100%">
+      <image href="/story.webp" width="1024" height="1536" />
+    </svg>
+  );
+}
+const filters = [
+  "",
+  "hue-rotate(-66deg) saturate(.68)",
+  "hue-rotate(32deg)",
+  "brightness(.65) saturate(2)",
+];
