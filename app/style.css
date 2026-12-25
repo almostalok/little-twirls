@@ -98,3 +98,72 @@ svg {
     )
     0 100%/5vw 100% repeat-x;
 }
+nav,
+nav > div,
+.row,
+footer,
+.choices,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+nav,
+.row {
+  justify-content: space-between;
+}
+nav {
+  height: 5.1vw;
+  min-height: 60px;
+  padding: 0 3.6%;
+  position: relative;
+  z-index: 2;
+}
+nav > div {
+  gap: 1.7vw;
+}
+nav button,
+nav a {
+  font-size: clamp(16px, 1.35vw, 24px);
+  letter-spacing: -0.045em;
+}
+.bow {
+  position: absolute;
+  width: 4.6vw;
+  left: 50%;
+  transform: translateX(-50%);
+}
+nav .mobile {
+  display: none;
+}
+.logo {
+  width: 100%;
+}
+h1 {
+  margin: -0.65vw auto 0;
+  width: 96%;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    72% 100%,
+    67% 83%,
+    63% 78%,
+    59% 82%,
+    55% 100%,
+    0 100%
+  );
+}
+.hero h1 .logo {
+  height: 15vw;
+}
+.intro {
+  position: absolute;
+  left: 4.3%;
+  top: 41%;
+}
+.intro h2 {
+  font-size: 5.7vw;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+}
