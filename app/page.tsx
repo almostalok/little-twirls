@@ -596,6 +596,58 @@ export default function Home() {
               </button>
             </div>
           )}
+          {panel === "Bag" && (
+            <div className="stack">
+              <h2>Your bag</h2>
+              {cart.map((item, i) => (
+                <div key={i} className="line">
+                  <div>
+                    <Bouquet
+                      b={item}
+                      slot={0}
+                      step={4}
+                      select={() => open(item, "Build", i)}
+                    />
+                  </div>
+                  <div>
+                    <b>
+                      {c.products[item.id].name} · {money(price(item, c))}
+                    </b>
+                    <small>{describe(item, c)}</small>
+                    <button
+                      className="under"
+                      onClick={() => open(item, "Build", i)}
+                    >
+                      Edit
+                    </button>
+                    　
+                    <button
+                      onClick={() =>
+                        patch({ cart: cart.filter((_, k) => k !== i) })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {cart.length ? (
+                <>
+                  <strong>Subtotal · {money(total(cart, c))}</strong>
+                  <button
+                    className="primary"
+                    disabled={!!problem(cart, c)}
+                    onClick={() => go("Checkout")}
+                  >
+                    {problem(cart, c) || "Checkout"}
+                  </button>
+                </>
+              ) : (
+                "Your bag is empty."
+              )}
+              <button onClick={shop}>Continue shopping</button>
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
