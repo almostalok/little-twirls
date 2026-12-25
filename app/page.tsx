@@ -1,0 +1,247 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { MotionConfig } from "motion/react";
+import gsap from "gsap";
+import {
+  ShoppingBag,
+  Heart,
+  UserRound,
+  X,
+  ArrowUpRight,
+  ArrowRight,
+  ChevronLeft,
+  Minus,
+  Plus,
+  Menu,
+} from "lucide-react";
+import { Logo, Photo, Bouquet } from "./art";
+import {
+  initial,
+  useShop,
+  patch,
+  available,
+  price,
+  total,
+  points,
+  problem,
+  describe,
+  fresh,
+  sizes,
+  counts,
+  colors,
+  papers,
+  bows,
+  money,
+  Bunch,
+} from "./shop";
+import { Checkout, Admin, History } from "./panels";
+const key = "twirls-demo-v1";
+const steps = [
+  "Choose a size",
+  "Pick your blooms",
+  "Add little gifts",
+  "Wrap it up",
+  "Tie the bow",
+];
+export default function Home() {
+  const data = useShop(),
+    { cart, orders, saved, account } = data;
+  const [time, tick] = useState(0),
+    now = time + data.offset;
+  const c = available(data.catalog, orders, now);
+  const [panel, go] = useState(""),
+    [b, set] = useState(fresh),
+    [step, next] = useState(0),
+    [slot, pick] = useState(0),
+    [edit, index] = useState(-1),
+    [copied, copy] = useState(false),
+    [login, sign] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    try {
+      const old = sessionStorage.getItem(key);
+      if (old) patch(JSON.parse(old));
+    } catch {}
+    const unsub = useShop.subscribe((d) => {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(d));
+      } catch {}
+    });
+    tick(Date.now());
+    const interval = setInterval(() => {
+      if (dialog.current?.open) tick(Date.now());
+    }, 1000);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        ".hero .logo",
+        { opacity: 0, y: -25 },
+        { opacity: 1, y: 0, duration: 0.65 },
+      );
+      gsap.fromTo(
+        ".badge",
+        { scale: 0 },
+        { scale: 1, ease: "back.out", duration: 0.6, delay: 0.25 },
+      );
+    });
+    return () => {
+      clearInterval(interval);
+      unsub();
+      mm.revert();
+    };
+  }, []);
+  useEffect(() => {
+    tick(Date.now());
+    const d = dialog.current!;
+    if (panel) {
+      d.showModal();
+      d.scrollTop = 0;
+    } else d.close();
+    copy(false);
+    sign(false);
+  }, [panel]);
+  function change(v: Partial<Bunch>) {
+    set({ ...b, ...v });
+  }
+  function open(item: Bunch, screen = "Build", i = -1) {
+    set(item);
+    index(i);
+    next(0);
+    pick(0);
+    go(screen);
+  }
+  function wish(i: number) {
+    patch({
+      saved: saved.includes(i) ? saved.filter((x) => x !== i) : [...saved, i],
+    });
+  }
+  function add() {
+    patch({ cart: [...cart.filter((_, i) => i !== edit), b] });
+    index(-1);
+    go("Bag");
+  }
+  const p = c.products[b.id],
+    cost = price(b, c),
+    limit = c.limits[b.size],
+    used = points(b, c);
+  const issue = problem([...cart.filter((_, i) => i !== edit), b], c);
+  const link = <ArrowUpRight size={19} />;
+  function shop() {
+    go("");
+    document.querySelector("#shop")?.scrollIntoView();
+  }
+  const actions = (
+    <>
+      <button aria-label="Wishlist" onClick={() => go("Wishlist")}>
+        <Heart size={21} />
+        {saved.length || ""}
+      </button>
+      <button aria-label="Account" onClick={() => go("Account")}>
+        <UserRound size={21} />
+      </button>
+      <button aria-label="Bag" onClick={() => go("Bag")}>
+        <ShoppingBag size={21} />
+        {cart.length || ""}
+      </button>
+    </>
+  );
+  function card(i: number) {
+    const item = c.products[i];
+    return (
+      <article key={i}>
+        <button className="tile" onClick={() => open(fresh(i), "Details")}>
+          <Photo n={i} url={item.photo} />
+          <strong>{item.name}</strong>
+          <small>{item.stock > 0 ? money(item.price) : "Sold out"}</small>
+        </button>
+        <button
+          aria-label={"Save " + item.name}
+          aria-pressed={saved.includes(i)}
+          className="like"
+          onClick={() => wish(i)}
+        >
+          <Heart size={18} fill={saved.includes(i) ? "currentColor" : "none"} />
+        </button>
+      </article>
+    );
+  }
+  function setStep(i: number) {
+    next(i);
+    pick(0);
+    if (dialog.current) dialog.current.scrollTop = 0;
+  }
+  const build = () => open(fresh());
+  const enquiry = (
+    <button
+      className="under"
+      onClick={() => {
+        index(-1);
+        go("Enquire");
+      }}
+    >
+      Ask about this bouquet {link}
+    </button>
+  );
+  return (
+    <MotionConfig reducedMotion="user">
+      <header className="hero">
+        <nav>
+          <div>
+            <button onClick={shop}>Shop</button>
+            <button className="desktop" onClick={build}>
+              Build your own
+            </button>
+          </div>
+          <svg className="bow" viewBox="0 0 70 43" aria-hidden>
+            <path
+              d="M18 40 35 17C-4 -16 -9 35 35 17C79 35 74 -16 35 17L52 40"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div>
+            <a className="desktop" href="#about">
+              About
+            </a>
+            <button
+              className="desktop"
+              onClick={() => open(fresh(), "Enquire")}
+            >
+              Contact
+            </button>
+            {actions}
+            <button
+              className="mobile"
+              aria-label="Menu"
+              onClick={() => go("Menu")}
+            >
+              <Menu />
+            </button>
+          </div>
+        </nav>
+        <h1>
+          <Logo />
+        </h1>
+        <div className="intro">
+          <h2>
+            A little <br />
+            bunch <br />
+            of love.
+          </h2>
+          <button className="primary" onClick={shop}>
+            Shop bouquets {link}
+          </button>
+        </div>
+        <div className="badge">
+          <Heart size="32%" />
+          made
+          <br />
+          by hand
+        </div>
+        <span className="doodle">♡</span>
+      </header>
+    </MotionConfig>
+  );
+}
