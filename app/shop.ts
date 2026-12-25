@@ -5,3 +5,32 @@ export const sizes = ["Petite", "Classic", "Signature", "Grand"],
 export const colors = ["Pink", "Lilac", "Peach", "Cherry"],
   papers = ["Blush", "Ivory", "Lavender"],
   bows = ["Cherry", "Rose", "Cream"];
+export const seed = () => ({
+  products: ["Pink Cloud", "Lilac Love", "Peach Crush", "Cherry Kiss"].map(
+    (name, i) => ({
+      name,
+      stock: 10,
+      price: [799, 849, 749, 899][i],
+      active: true,
+      photo: "",
+    }),
+  ),
+  gifts: [
+    "Ferrero Rocher",
+    "Rose lipstick",
+    "Mini perfume",
+    "Makeup palette",
+  ].map((name, i) => ({
+    name,
+    price: [70, 299, 399, 549][i],
+    points: [1, 2, 3, 4][i],
+    stock: 12,
+  })),
+  limits: [2, 4, 6, 10],
+  fees: [-250, 0, 300, 750],
+  zones: [
+    { pin: "110001", rates: [80, 120, 200], cutoff: 17, days: 3 },
+    { pin: "400001", rates: [130, 170, -1], cutoff: 15, days: 5 },
+  ],
+});
+export type Catalog = ReturnType<typeof seed>;
