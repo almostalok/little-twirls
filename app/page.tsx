@@ -291,6 +291,17 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <footer>
+        <Logo />
+        <button onClick={shop}>Bouquets</button>
+        <button onClick={() => open(fresh(), "Enquire")}>Instagram</button>
+        <button onClick={() => open(fresh(), "Enquire")}>Contact</button>
+        <button onClick={() => go("Owner")}>Owner demo</button>
+      </footer>
+      <div className="disclaimer">
+        Little Twirls · Demo store · Sample prices & photography · No live
+        transactions
+      </div>
     </MotionConfig>
   );
 }
