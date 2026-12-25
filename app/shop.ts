@@ -53,3 +53,19 @@ export const price = (b: Bunch, c: Catalog) =>
   b.extras.reduce((n, q, i) => n + q * c.gifts[i].price, 0);
 export const total = (items: Bunch[], c: Catalog) =>
   items.reduce((n, b) => n + price(b, c), 0);
+export const describe = (b: Bunch, c: Catalog) =>
+  [
+    sizes[b.size],
+    ...Array.from(new Set(b.flowers)).map(
+      (f) =>
+        b.flowers.filter((x) => x === f).length +
+        " × " +
+        colors[f % 4] +
+        (f >= 4 ? " ribbon rose" : " chenille"),
+    ),
+    papers[b.paper] + " wrap",
+    bows[b.bow] + " bow",
+    ...b.extras.map((q, i) => (q ? q + " × " + c.gifts[i].name : "")),
+  ]
+    .filter(Boolean)
+    .join(" · ");
