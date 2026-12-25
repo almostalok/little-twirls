@@ -242,6 +242,55 @@ export default function Home() {
         </div>
         <span className="doodle">♡</span>
       </header>
+      <main>
+        <section id="shop">
+          <div className="row">
+            <h2>Bouquets</h2>
+            <button className="primary" onClick={build}>
+              Build your own {link}
+            </button>
+          </div>
+          <div className="grid4">
+            {c.products.map((x, i) => x.active && card(i))}
+          </div>
+        </section>
+        <div className="friends">
+          <Photo n={4} />
+        </div>
+        <div className="bar row">
+          <h2>Make it personal</h2>
+          <button className="primary" onClick={build}>
+            Custom bouquet {link}
+          </button>
+        </div>
+        <section id="about">
+          <Photo n={5} />
+          <div>
+            <h2>Made by hand</h2>
+            <svg
+              className="scribble"
+              width="128"
+              height="19"
+              viewBox="0 0 128 19"
+              aria-hidden
+            >
+              <path
+                d="M2 15Q62 -1 92 4L55 16Q99 7 125 10"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+            <p>
+              We twist pipe cleaners and fold ribbons into flowers you can keep.
+            </p>
+            <button className="under" onClick={() => go("Story")}>
+              Our story {link}
+            </button>
+          </div>
+        </section>
+      </main>
     </MotionConfig>
   );
 }
