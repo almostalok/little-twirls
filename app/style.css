@@ -603,3 +603,45 @@ progress {
 nav {
   background: linear-gradient(#ffdfdc85, transparent);
 }
+@media (min-width: 721px) and (min-aspect-ratio: 17/10) {
+  .intro {
+    top: 44%;
+  }
+  .intro h2 {
+    font-size: 5vw;
+  }
+  .intro .primary {
+    margin-top: 2vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+  @supports (animation-timeline: view()) {
+    .friends svg {
+      animation: pan linear both;
+      animation-timeline: view();
+    }
+    @keyframes pan {
+      from {
+        transform: scale(1.1);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+    #about > div {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes reveal {
+      from {
+        transform: translateY(28px);
+        opacity: 0.25;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+  }
+}
