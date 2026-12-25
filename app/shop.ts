@@ -69,3 +69,19 @@ export const describe = (b: Bunch, c: Catalog) =>
   ]
     .filter(Boolean)
     .join(" · ");
+export type Order = {
+  id: string;
+  items: Bunch[];
+  source: string;
+  buyer: string;
+  recipient: string;
+  address: string;
+  note: string;
+  anonymous: boolean;
+  delivery: string;
+  amount: number;
+  status: string;
+  expires: number;
+  slot: number;
+  details: string[];
+};
