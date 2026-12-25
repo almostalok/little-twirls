@@ -557,6 +557,33 @@ export default function Home() {
               </div>
             </div>
           )}
+          {panel === "Enquire" && (
+            <div className="stack">
+              <h2>Let’s plan a gift</h2>
+              <p>{describe(b, c)}</p>
+              <p>Demo only. No messages will be sent.</p>
+              {["WhatsApp", "Instagram"].map((x) => (
+                <button
+                  className="outline"
+                  key={x}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        "Hi Little Twirls! Could you make this bouquet? " +
+                          describe(b, c),
+                      );
+                      copy(true);
+                    } catch {
+                      window.prompt("Copy your selection", describe(b, c));
+                    }
+                  }}
+                >
+                  Copy enquiry for {x}
+                </button>
+              ))}
+              {copied && "Copied to clipboard."}
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
