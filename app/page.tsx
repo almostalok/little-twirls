@@ -648,6 +648,50 @@ export default function Home() {
               <button onClick={shop}>Continue shopping</button>
             </div>
           )}
+          {panel === "Account" && (
+            <div className="stack">
+              <h2>{account || "Welcome"}</h2>
+              {account ? (
+                <>
+                  <label>
+                    Saved delivery address
+                    <input
+                      value={data.address}
+                      onChange={(e) => patch({ address: e.target.value })}
+                    />
+                  </label>
+                  <button onClick={() => go("Wishlist")}>My wishlist</button>
+                  <button onClick={() => patch({ account: "", address: "" })}>
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>Try a sample account. No credentials or real texts.</p>
+                  <button
+                    className="outline"
+                    onClick={() => patch({ account: "Demo shopper" })}
+                  >
+                    Continue with Google · demo
+                  </button>
+                  <button className="outline" onClick={() => sign(true)}>
+                    Mobile OTP · demo
+                  </button>
+                  {login && (
+                    <input
+                      placeholder="Enter demo code 123456"
+                      onChange={(e) => {
+                        if (e.target.value === "123456")
+                          patch({ account: "Demo shopper" });
+                      }}
+                    />
+                  )}
+                  <button onClick={shop}>Continue as guest</button>
+                </>
+              )}
+              <History go={go} />
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
