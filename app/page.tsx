@@ -343,6 +343,23 @@ export default function Home() {
               </button>
             </div>
           )}
+          {panel === "Details" && (
+            <div className="stack">
+              <div className="detail">
+                <Photo n={b.id} url={p.photo} />
+              </div>
+              <h2>{p.name}</h2>
+              <p>{describe(b, c)}</p>
+              <strong>{money(cost)}</strong>
+              <button className="primary" disabled={!!issue} onClick={add}>
+                {issue || "Add to bag"}
+              </button>
+              <button className="outline" onClick={() => go("Build")}>
+                Customise this bouquet
+              </button>
+              {enquiry}
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
