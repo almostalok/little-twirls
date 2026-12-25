@@ -497,3 +497,55 @@ progress {
   width: 100%;
   height: 8px;
 }
+.stage {
+  background:
+    radial-gradient(ellipse at 70% 15%, #ffede6, transparent 65%), #ffc5cf;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  min-height: 450px;
+}
+.arrange {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.stems,
+.part,
+.stem,
+.treats {
+  position: absolute;
+}
+.stems {
+  inset: 0;
+  width: 100%;
+}
+.part {
+  display: block;
+  background: url(/parts.webp) top left/200% 222% no-repeat;
+  inset: 0;
+}
+.stem {
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  filter: drop-shadow(1px 5px 3px #6e142637);
+}
+.stem.chosen {
+  outline: 2px dashed #b8083d;
+}
+.rose {
+  background-position: right top;
+}
+.paper {
+  background-position: bottom left;
+  inset: 1% 3% 1% 3%;
+  background-size: 200% 185%;
+}
+.knot {
+  background-position: right bottom;
+  inset: 59% 30% 0 30%;
+  background-size: 200% 194%;
+  pointer-events: none;
+}
