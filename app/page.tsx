@@ -360,6 +360,203 @@ export default function Home() {
               {enquiry}
             </div>
           )}
+          {panel === "Build" && (
+            <div className="split">
+              <div className="stage">
+                <Bouquet
+                  b={b}
+                  step={step}
+                  slot={slot}
+                  select={(i) => {
+                    next(1);
+                    pick(i);
+                  }}
+                />
+              </div>
+              <div className="stack builder">
+                <small>
+                  STEP {step + 1} / 5 · {sizes[b.size]} · {b.flowers.length}{" "}
+                  flowers
+                </small>
+                <progress value={step + 1} max={5} />
+                <h2>{steps[step]}</h2>
+                {step === 0 &&
+                  sizes.map((s, i) => (
+                    <button
+                      key={s}
+                      className="row option"
+                      aria-pressed={i === b.size}
+                      onClick={() =>
+                        change({
+                          size: i,
+                          flowers: Array.from(
+                            { length: counts[i] },
+                            (_, k) => b.flowers[k] ?? b.flowers[0],
+                          ),
+                        })
+                      }
+                    >
+                      {s} · {counts[i]} flowers{" "}
+                      <b>{money(p.price + c.fees[i])}</b>
+                    </button>
+                  ))}
+                {step === 1 && (
+                  <>
+                    <p>Choose a stem to change its material or colour.</p>
+                    <div className="choices">
+                      {b.flowers.map((f, i) => (
+                        <button
+                          key={i}
+                          className="option"
+                          aria-pressed={slot === i}
+                          onClick={() => pick(i + 0)}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                    {["Pipe cleaner", "Ribbon rose"].map((m, j) => (
+                      <div key={m}>
+                        <b>{m}</b>
+                        <div className="choices">
+                          {colors.map((x, i) => (
+                            <button
+                              key={x}
+                              className="option"
+                              aria-pressed={b.flowers[slot] === j * 4 + i}
+                              onClick={() =>
+                                change({
+                                  flowers: b.flowers.map((f, k) =>
+                                    k === slot ? j * 4 + i : f,
+                                  ),
+                                })
+                              }
+                            >
+                              {x}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      className="under"
+                      onClick={() =>
+                        change({
+                          flowers: b.flowers.map(() => b.flowers[slot]),
+                        })
+                      }
+                    >
+                      Apply to all flowers
+                    </button>
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    <b>
+                      Gift space · {used} / {limit} points
+                    </b>
+                    {c.gifts.map((g, i) => {
+                      const q = b.extras[i],
+                        full = used + g.points > limit;
+                      function bump(d: number) {
+                        change({
+                          extras: b.extras.map((a, k) => (k === i ? a + d : a)),
+                        });
+                      }
+                      return (
+                        <div className="row giftrow" key={i}>
+                          <i className={"gift g" + i} />
+                          <div>
+                            {g.name}
+                            <small>
+                              {money(g.price)} · {g.points} pt{" "}
+                              {q >= g.stock
+                                ? "· No more stock"
+                                : full
+                                  ? "· Needs more space"
+                                  : ""}
+                            </small>
+                          </div>
+                          <button
+                            disabled={!q}
+                            aria-label={"Remove " + g.name}
+                            onClick={() => bump(-1)}
+                          >
+                            <Minus />
+                          </button>
+                          {q}
+                          <button
+                            disabled={full || q >= g.stock}
+                            aria-label={"Add " + g.name}
+                            onClick={() => bump(1)}
+                          >
+                            <Plus />
+                          </button>
+                        </div>
+                      );
+                    })}
+                    <button className="under" onClick={() => setStep(0)}>
+                      Change size
+                    </button>
+                    {used >= limit && (
+                      <small>
+                        {c.limits.some((v, i) => i > b.size && v > used)
+                          ? "For more space, try " +
+                            sizes[
+                              c.limits.findIndex(
+                                (v, i) => i > b.size && v > used,
+                              )
+                            ] +
+                            "."
+                          : "Ask the maker about extra gifts."}
+                      </small>
+                    )}
+                    {enquiry}
+                  </>
+                )}
+                {step >= 3 &&
+                  (step === 3 ? papers : bows).map((x, i) => (
+                    <button
+                      className="option"
+                      key={x}
+                      aria-pressed={(step === 3 ? b.paper : b.bow) === i}
+                      onClick={() =>
+                        change(step === 3 ? { paper: i } : { bow: i })
+                      }
+                    >
+                      {x}
+                    </button>
+                  ))}
+                <div className="row">
+                  <span>Subtotal</span>
+                  <b>{money(cost)}</b>
+                </div>
+                {issue && <small>{issue}</small>}
+                <div className="row">
+                  {step > 0 && (
+                    <button
+                      aria-label="Previous step"
+                      onClick={() => setStep(step - 1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={step === 4 && !!issue}
+                    onClick={() => (step === 4 ? add() : setStep(step + 1))}
+                  >
+                    {step === 4
+                      ? edit < 0
+                        ? "Add to bag"
+                        : "Update bag"
+                      : "Next · " + steps[step + 1]}{" "}
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
