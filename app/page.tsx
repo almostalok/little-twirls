@@ -584,6 +584,18 @@ export default function Home() {
               {copied && "Copied to clipboard."}
             </div>
           )}
+          {panel === "Wishlist" && (
+            <div className="stack">
+              <h2>Favourites</h2>
+              <div className="pairs">
+                {saved.map((i) => c.products[i].active && card(i))}
+              </div>
+              {!saved.length && "Tap the heart on a bouquet to save it."}
+              <button className="primary" onClick={shop}>
+                Explore bouquets
+              </button>
+            </div>
+          )}
         </div>
       </dialog>
     </MotionConfig>
