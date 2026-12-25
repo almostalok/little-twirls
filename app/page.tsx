@@ -692,6 +692,18 @@ export default function Home() {
               <History go={go} />
             </div>
           )}
+          {panel === "Checkout" && <Checkout go={go} />}
+          {panel === "Done" && (
+            <div className="stack">
+              <Logo seal />
+              <h2>All wrapped up!</h2>
+              <p>
+                Demo payment complete. No money was charged or messages sent.
+              </p>
+              <History go={go} />
+            </div>
+          )}
+          {panel === "Owner" && <Admin go={go} />}
         </div>
       </dialog>
     </MotionConfig>
