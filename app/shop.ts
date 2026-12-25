@@ -109,3 +109,15 @@ export function problem(items: Bunch[], c: Catalog) {
   }
   return "";
 }
+export const initial = () => ({
+  catalog: seed(),
+  orders: [] as Order[],
+  cart: [] as Bunch[],
+  saved: [] as number[],
+  account: "",
+  address: "",
+  offset: 0,
+});
+export type Data = ReturnType<typeof initial>;
+export const useShop = create<Data>(() => initial());
+export const patch = useShop.setState;
